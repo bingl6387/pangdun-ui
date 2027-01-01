@@ -1,12 +1,12 @@
 {
-  "versionName": "1.4.0",
-  "versionCode": 100140,
-  "notes": "v1.4.0：底部字体修齐、头卡默认收起、卡片拖动排序、音频在线播、分享跟设置模式、通知管理、自定义背景图、更新记录、记录云端手动同步。",
-  "fileName": "youyou-extract-v1.4.0.hap",
-  "size": 2475126,
-  "sha256": "8fe4c6edef520389ce3055ce57b03ce8073579b02e10bad69bf61c92165411c4",
+  "versionName": "1.5.0",
+  "versionCode": 100150,
+  "notes": "v1.5.0：抖音本地修复、云同步事故修复（清空不删云端+历史恢复）、去发光圆、设置弹窗化、排序按钮右上角、转换页（转实况/背景音/压缩/音频转换）。",
+  "fileName": "youyou-extract-v1.5.0.hap",
+  "size": 2612966,
+  "sha256": "cb6a2f9ca10005e21cdcd31fdf5cf31077b847a784c828352dbe33f804d64a38",
   "downloadUrls": [
-    "https://cdn.jsdelivr.net/gh/bingl6387/pangdun-ui@main/harmony/youyou-extract-v1.4.0.hap.b64",
-    "https://raw.githubusercontent.com/bingl6387/pangdun-ui/main/harmony/youyou-extract-v1.4.0.hap.b64"
+    "https://cdn.jsdelivr.net/gh/bingl6387/pangdun-ui@main/harmony/youyou-extract-v1.5.0.hap.b64",
+    "https://raw.githubusercontent.com/bingl6387/pangdun-ui/main/harmony/youyou-extract-v1.5.0.hap.b64"
   ]
 }
