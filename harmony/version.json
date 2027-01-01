@@ -1,12 +1,12 @@
 {
-  "versionName": "1.2.2",
-  "versionCode": 100122,
-  "notes": "v1.2.2：分段器文字真居中+玻璃滑块；图片横排三列、大图左右滑翻页+双指缩放；保存全部带进度；失败一键重试/切接口重试；启动自动查更新亮红点；记录搜索。",
-  "fileName": "youyou-extract-v1.2.2.hap",
-  "size": 2267929,
-  "sha256": "aa730fd9e13df7ac81069643ee38a538bef0e2f18561711d2ad44adecfc72c77",
+  "versionName": "1.3.0",
+  "versionCode": 100130,
+  "notes": "v1.3.0：预览返回修复、记录不限量、底部标签字体、头卡折叠、文字瘦身、粘贴自动解析、解析可取消、系统分享、重复提醒、下载进度。",
+  "fileName": "youyou-extract-v1.3.0.hap",
+  "size": 2307594,
+  "sha256": "cfbd64d1424962a901a3e2a6b2bc00960821e8f51bb1e907a5e86ddf37107589",
   "downloadUrls": [
-    "https://cdn.jsdelivr.net/gh/bingl6387/pangdun-ui@main/harmony/youyou-extract-v1.2.2.hap.b64",
-    "https://raw.githubusercontent.com/bingl6387/pangdun-ui/main/harmony/youyou-extract-v1.2.2.hap.b64"
+    "https://cdn.jsdelivr.net/gh/bingl6387/pangdun-ui@main/harmony/youyou-extract-v1.3.0.hap.b64",
+    "https://raw.githubusercontent.com/bingl6387/pangdun-ui/main/harmony/youyou-extract-v1.3.0.hap.b64"
   ]
 }
