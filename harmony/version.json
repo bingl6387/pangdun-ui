@@ -1,12 +1,12 @@
 {
-  "versionName": "1.3.0",
-  "versionCode": 100130,
-  "notes": "v1.3.0：预览返回修复、记录不限量、底部标签字体、头卡折叠、文字瘦身、粘贴自动解析、解析可取消、系统分享、重复提醒、下载进度。",
-  "fileName": "youyou-extract-v1.3.0.hap",
-  "size": 2307594,
-  "sha256": "cfbd64d1424962a901a3e2a6b2bc00960821e8f51bb1e907a5e86ddf37107589",
+  "versionName": "1.4.0",
+  "versionCode": 100140,
+  "notes": "v1.4.0：底部字体修齐、头卡默认收起、卡片拖动排序、音频在线播、分享跟设置模式、通知管理、自定义背景图、更新记录、记录云端手动同步。",
+  "fileName": "youyou-extract-v1.4.0.hap",
+  "size": 2475126,
+  "sha256": "8fe4c6edef520389ce3055ce57b03ce8073579b02e10bad69bf61c92165411c4",
   "downloadUrls": [
-    "https://cdn.jsdelivr.net/gh/bingl6387/pangdun-ui@main/harmony/youyou-extract-v1.3.0.hap.b64",
-    "https://raw.githubusercontent.com/bingl6387/pangdun-ui/main/harmony/youyou-extract-v1.3.0.hap.b64"
+    "https://cdn.jsdelivr.net/gh/bingl6387/pangdun-ui@main/harmony/youyou-extract-v1.4.0.hap.b64",
+    "https://raw.githubusercontent.com/bingl6387/pangdun-ui/main/harmony/youyou-extract-v1.4.0.hap.b64"
   ]
 }
