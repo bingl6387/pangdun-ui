@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<!-- PANGDUN_UI v0.3.4 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>胖墩</title>
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --accent:#E93A3A; --accent-press:#D12F2F;
+    --bg:#0B0B0E; --text:#F5F5F7; --sub:#9A9AA5;
+    --glass:#17171C; --glass2:#23232B;
+    --glass-solid:#17171C; --input:#1E1E25;
+    --line:rgba(255,255,255,.08); --hi:rgba(255,255,255,.06);
+    --iconbg:#26262F; --warnbg:rgba(233,58,58,.16);
+    --glow1:rgba(255,45,60,.13); --glow2:rgba(255,130,0,.09); --glow3:rgba(140,60,255,.08); --glow4:rgba(0,140,255,.07);
+    --dot:rgba(255,255,255,.035); --shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  html[data-theme="light"]{
+    --bg:#F2F3F7; --text:#17171A; --sub:#7C7C88;
+    --glass:#FFFFFF; --glass2:#ECEEF3;
+    --glass-solid:#FFFFFF; --input:#EFF1F5;
+    --line:rgba(0,0,0,.07); --hi:rgba(255,255,255,.9);
+    --iconbg:#EEF0F4; --warnbg:rgba(233,58,58,.10);
+    --glow1:rgba(255,70,90,.13); --glow2:rgba(255,165,0,.11); --glow3:rgba(150,90,255,.09); --glow4:rgba(0,170,255,.09);
+    --dot:rgba(0,0,0,.03); --shadow:0 8px 24px rgba(30,30,50,.08);
+  }
+  html,body{ height:100%; }
+  body{ margin:0; overflow:hidden; background:var(--bg); color:var(--text);
+        font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .glow{ position:fixed; inset:0; z-index:0; pointer-events:none;
+         background:
+           radial-gradient(55% 38% at 12% 4%, var(--glow1), transparent 70%),
+           radial-gradient(50% 36% at 92% 16%, var(--glow2), transparent 70%),
+           radial-gradient(60% 42% at 50% 102%, var(--glow3), transparent 70%),
+           radial-gradient(48% 34% at 88% 78%, var(--glow4), transparent 70%),
+           radial-gradient(var(--dot) 1.1px, transparent 1.2px);
+         background-size:auto,auto,auto,auto,22px 22px; }
+  .glass{
+    background:var(--glass);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+  }
+
+  /* 三页横向滑动 */
+  .viewport{ position:relative; z-index:1; height:100dvh; overflow:hidden;
+             max-width:640px; margin:0 auto; }
+  .track{ display:flex; height:100%; will-change:transform;
+          transition:transform .42s cubic-bezier(.32,.72,.24,1); }
+  .track.dragging{ transition:none; }
+  .page{ flex:0 0 100%; height:100%; overflow-y:auto; overflow-x:hidden;
+         -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+         padding:12px 12px 100px; scrollbar-width:none; }
+  .page::-webkit-scrollbar{ display:none; }
+  .pagetitle{ font-size:23px; font-weight:900; margin:6px 2px 2px; letter-spacing:.5px; }
+  .pagesub{ color:var(--sub); font-size:12px; margin:0 2px 11px; line-height:1.5; }
+  .hidden{ display:none !important; }
+
+  /* 胶囊分段切换 */
+  .segment{ position:relative; display:flex; border-radius:999px; padding:4px;
+            margin-bottom:10px; }
+  .segment .segind{ position:absolute; top:4px; bottom:4px; left:4px;
+            border-radius:999px; background:var(--glass2);
+            box-shadow:inset 0 1px 0 var(--hi), 0 4px 14px rgba(0,0,0,.20);
+            transition:transform .38s cubic-bezier(.32,.72,.24,1); will-change:transform; }
+  .segment button{ position:relative; z-index:1; flex:1; border:0; background:transparent;
+                   color:var(--sub); font-size:13px; font-weight:700; padding:8px 4px;
+                   border-radius:999px; cursor:pointer; transition:color .2s; }
+  .segment button.on{ color:var(--text); }
+
+  /* 卡片与行 */
+  .card{ border-radius:18px; padding:13px; margin-bottom:9px; }
+  .cardhead{ display:flex; align-items:center; gap:8px; margin-bottom:9px; }
+  .cardhead .t{ font-size:15px; font-weight:800; flex:1; }
+  .cardhead .r{ color:var(--sub); font-size:11.5px; }
+  .rowitem{ display:flex; align-items:center; gap:10px; border-radius:18px;
+            padding:11px; margin-bottom:8px; cursor:pointer; }
+  .rowitem:active{ opacity:.75; }
+  .iconbox{ width:40px; height:40px; border-radius:12px; background:var(--iconbg);
+            box-shadow:inset 0 1px 0 var(--hi);
+            display:flex; align-items:center; justify-content:center; flex:none; }
+  .iconbox svg{ width:20px; height:20px; fill:var(--text); }
+  .rowmain{ flex:1; min-width:0; }
+  .rowmain .t{ font-size:14px; font-weight:700; white-space:nowrap;
+               overflow:hidden; text-overflow:ellipsis; }
+  .rowmain .s{ color:var(--sub); font-size:11.5px; margin-top:1px; line-height:1.4;
+               word-break:break-all; }
+  .chev{ color:var(--sub); font-size:16px; flex:none; }
+
+  /* 输入与按钮 */
+  textarea,input[type=text],input[type=password]{
+    width:100%; border:1px solid var(--line); border-radius:15px; padding:10px 12px;
+    font-size:13px; background:var(--input); color:var(--text); outline:none;
+    line-height:1.5; font-family:inherit;
+    box-shadow:inset 0 1px 0 var(--hi); }
+  textarea{ min-height:54px; resize:vertical; }
+  textarea::placeholder,input::placeholder{ color:var(--sub); }
+  .inputwrap{ position:relative; }
+  .clearx{ position:absolute; right:10px; top:12px; width:28px; height:28px; border:0;
+           border-radius:9px; background:var(--iconbg); color:var(--sub);
+           font-size:15px; cursor:pointer; display:none; }
+  .bigbtn{ width:100%; border:0; border-radius:999px; padding:12px; margin-top:10px;
+           background:linear-gradient(180deg,#F45252,var(--accent) 55%,var(--accent-press));
+           color:#FFF; font-size:15px; font-weight:800; cursor:pointer;
+           box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 12px 26px rgba(233,58,58,.38);
+           transition:transform .1s,opacity .15s; }
+  .bigbtn:active{ transform:scale(.985); }
+  .bigbtn:disabled{ opacity:.55; }
+  .btnrow{ display:flex; gap:8px; margin-top:8px; }
+  .ghostbtn{ flex:1; border:1px solid var(--line); border-radius:14px; padding:9px;
+             font-size:12.5px; font-weight:700; background:var(--glass2); color:var(--text);
+             cursor:pointer; box-shadow:inset 0 1px 0 var(--hi); }
+  .ghostbtn:active{ opacity:.7; }
+  .hint{ color:var(--sub); font-size:11.5px; line-height:1.55; margin-top:8px; }
+  .status{ display:none; margin-top:10px; padding:9px 11px; border-radius:14px;
+           font-size:12.5px; line-height:1.55; }
+  .status.loading{ display:block; background:var(--glass2); color:var(--sub); }
+  .status.error{ display:block; background:var(--warnbg); color:var(--accent); }
+  .spin{ display:inline-block; width:15px; height:15px; border:2.5px solid var(--line);
+         border-top-color:var(--accent); border-radius:50%;
+         animation:sp .7s linear infinite; vertical-align:-2px; margin-right:8px; }
+  @keyframes sp{ to{ transform:rotate(360deg); } }
+
+  /* 结果 */
+  .tag{ display:inline-block; background:var(--warnbg); color:var(--accent);
+        font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; }
+  .chan{ color:var(--sub); font-size:11px; float:right; margin-top:5px; }
+  .cover{ width:100%; border-radius:16px; margin:9px 0 3px; display:block;
+          background:var(--glass2); max-height:420px; object-fit:cover; }
+  .restitle{ font-size:15px; font-weight:800; line-height:1.4; margin:8px 0 2px;
+             word-break:break-word; }
+  .resauthor{ color:var(--sub); font-size:11.5px; margin-bottom:5px; }
+  .text{ white-space:pre-wrap; word-break:break-word; line-height:1.6; font-size:13px;
+         max-height:320px; overflow:auto; }
+  .note{ color:#C98A1B; background:rgba(201,138,27,.14); border-radius:14px;
+         padding:8px 10px; font-size:11.5px; line-height:1.55; margin-bottom:10px; }
+  .progress{ display:none; border-radius:14px; padding:9px 11px; font-size:12px;
+             color:var(--sub); margin-bottom:12px; }
+  .bar{ height:7px; background:var(--line); border-radius:6px; margin-top:9px; overflow:hidden; }
+  .bar i{ display:block; height:100%; width:0; background:var(--accent);
+          transition:width .2s; border-radius:6px; }
+  .secrow{ display:flex; align-items:center; margin:3px 2px 10px; }
+
+  /* 视频合并卡片 + 预览 */
+  .previewwrap{ position:relative; border-radius:20px; overflow:hidden; background:#000;
+                box-shadow:inset 0 0 0 1px var(--line); }
+  .previewwrap video{ width:100%; display:block; max-height:56dvh; background:#000; }
+  .previewfail{ display:none; position:absolute; left:12px; right:12px; bottom:52px;
+                text-align:center; color:#FFF; font-size:12.5px; line-height:1.5;
+                background:rgba(0,0,0,.62); border-radius:14px; padding:9px 12px; }
+  .chips{ display:flex; gap:7px; overflow-x:auto; padding:9px 2px 3px;
+          scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{ flex:none; border:1px solid var(--line); background:var(--glass2); color:var(--sub);
+         font-size:12.5px; font-weight:800; padding:7px 12px; border-radius:999px;
+         cursor:pointer; box-shadow:inset 0 1px 0 var(--hi);
+         transition:background .18s,color .18s,transform .1s; }
+  .chip:active{ transform:scale(.95); }
+  .chip .sz{ display:block; font-size:11px; font-weight:700; opacity:.82; margin-top:2px; }
+  .grid .szbadge{ position:absolute; left:5px; top:5px; font-size:10.5px; font-weight:700;
+                  background:rgba(0,0,0,.55); color:#FFF; padding:3px 8px; border-radius:8px; }
+  .grid .livebadge{ position:absolute; left:5px; bottom:5px; font-size:10.5px; font-weight:800;
+                  background:var(--accent); color:#FFF; padding:3px 8px; border-radius:8px; }
+  .vswitch{ padding-top:9px; }
+  .vswitch .chip .sz{ display:inline; margin:0 0 0 5px; }
+  .lightbox video{ max-width:100%; max-height:100dvh; display:none; background:#000; }
+  .lbsave.alt{ background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); }
+  .histdetail{ border-radius:20px; padding:12px 14px; margin:-4px 0 10px; }
+  .histlink{ font-size:11.5px; line-height:1.6; word-break:break-all; color:var(--sub);
+             -webkit-user-select:text; user-select:text; }
+  .refreshval{ font-size:17px; font-weight:800; color:var(--accent); }
+  .chip.on{ background:var(--accent); border-color:transparent; color:#FFF;
+            box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 6px 16px rgba(233,58,58,.38); }
+
+  /* 图片 / 音频 */
+  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .grid figure{ margin:0; position:relative; }
+  .grid img{ width:100%; aspect-ratio:1; object-fit:cover; border-radius:16px;
+             display:block; background:var(--glass2); cursor:pointer; }
+  .grid button{ position:absolute; right:5px; bottom:5px; border:0; padding:4px 9px;
+                font-size:11px; font-weight:700; border-radius:10px;
+                background:rgba(0,0,0,.62); color:#FFF; cursor:pointer; }
+  .audiorow{ margin-bottom:9px; }
+  .audiorow:last-child{ margin-bottom:0; }
+  .audiorow audio{ width:100%; margin-top:8px; }
+
+  /* 大图预览 */
+  .lightbox{ position:fixed; inset:0; z-index:50; background:#000;
+             display:none; align-items:center; justify-content:center; }
+  .lightbox.show{ display:flex; }
+  .lightbox img{ max-width:100%; max-height:100dvh; object-fit:contain; }
+  .lbbar{ position:absolute; left:0; right:0; bottom:calc(22px + env(safe-area-inset-bottom));
+          display:flex; justify-content:center; align-items:center; gap:14px; }
+  .lbcount{ color:#FFF; font-size:13px; font-weight:700;
+            background:rgba(255,255,255,.16); padding:8px 16px; border-radius:999px;
+            border:1px solid rgba(255,255,255,.25); }
+  .lbsave{ border:0; color:#FFF; font-size:13.5px; font-weight:800; cursor:pointer;
+           background:var(--accent); padding:10px 22px; border-radius:999px;
+           box-shadow:inset 0 1px 0 rgba(255,255,255,.45); }
+
+  /* 底部悬浮玻璃导航 */
+  .bottomnav{ position:fixed; left:14px; right:14px;
+              bottom:calc(14px + env(safe-area-inset-bottom));
+              max-width:612px; margin:0 auto; display:flex; padding:6px; z-index:20;
+              border-radius:999px; }
+  .navind{ position:absolute; top:6px; bottom:6px; left:6px; border-radius:999px;
+           background:var(--glass2);
+           box-shadow:inset 0 1px 0 var(--hi), 0 6px 18px rgba(0,0,0,.22);
+           will-change:transform; }
+  .bottomnav button{ position:relative; z-index:1; flex:1; border:0; background:transparent;
+                     cursor:pointer; padding:8px 0 6px; border-radius:999px;
+                     color:var(--sub); font-size:11.5px; font-weight:700;
+                     transition:color .2s; }
+  .bottomnav button svg{ width:22px; height:22px; display:block; margin:0 auto 2px;
+                         fill:currentColor; }
+  .bottomnav button.on{ color:var(--accent); }
+
+  .eye{ position:absolute; right:8px; top:50%; transform:translateY(-50%);
+        border:0; background:none; color:var(--sub); font-size:12.5px;
+        font-weight:700; cursor:pointer; padding:8px; }
+  .del{ border:0; background:var(--warnbg); color:var(--accent); padding:6px 10px;
+        font-size:11.5px; font-weight:700; border-radius:10px; cursor:pointer; flex:none; }
+  /* 收缩卡片 */
+  .cardhead.clickable{ cursor:pointer; margin-bottom:0; user-select:none; }
+  .foldsum{ color:var(--sub); font-size:11.5px; flex:none; }
+  .foldchev{ color:var(--sub); font-size:15px; flex:none; line-height:1;
+             transition:transform .35s cubic-bezier(.32,.72,.24,1); }
+  .collapsed .foldchev{ transform:rotate(-90deg); }
+  .collapse-body{ display:grid; grid-template-rows:1fr;
+                  transition:grid-template-rows .38s cubic-bezier(.32,.72,.24,1); }
+  .collapsed .collapse-body{ grid-template-rows:0fr; }
+  .collapse-inner{ overflow:hidden; min-height:0; }
+  .collapse-pad{ padding-top:9px; }
+  /* 记录头像行 */
+  .histwrap{ position:relative; border-radius:18px; margin-bottom:8px; overflow:hidden; }
+  .histrow{ display:flex; align-items:center; gap:10px; padding:9px 11px; cursor:pointer; }
+  .histrow:active{ opacity:.75; }
+  .avatar{ position:relative; width:42px; height:42px; border-radius:12px; flex:none;
+           overflow:hidden; background:var(--iconbg);
+           display:flex; align-items:center; justify-content:center;
+           font-size:15px; font-weight:800; color:var(--sub); }
+  .avatar img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .histdetail2{ padding:0 11px 10px; }
+  /* 开关 */
+  .switchrow{ display:flex; align-items:center; gap:10px; margin-top:11px; }
+  .switchrow .lab{ flex:1; font-size:13px; font-weight:700; }
+  .switchrow .sub2{ color:var(--sub); font-size:11px; margin-top:2px; font-weight:400; }
+  .switch{ position:relative; width:52px; height:31px; flex:none; }
+  .switch input{ opacity:0; width:100%; height:100%; margin:0; position:absolute;
+                 inset:0; z-index:1; cursor:pointer; }
+  .switch .tr{ position:absolute; inset:0; border-radius:999px; background:var(--glass2);
+               border:1px solid var(--line); transition:background .25s; }
+  .switch .tr::after{ content:''; position:absolute; top:2px; left:2px; width:25px; height:25px;
+               border-radius:50%; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.25);
+               transition:transform .28s cubic-bezier(.32,.72,.24,1); }
+  .switch input:checked + .tr{ background:var(--accent); border-color:transparent; }
+  .switch input:checked + .tr::after{ transform:translateX(21px); }
+  /* 左上角帧率小标签 */
+  #fpsTag{ position:fixed; top:calc(8px + env(safe-area-inset-top)); left:10px; z-index:60;
+           display:none; pointer-events:none; font-size:11px; font-weight:700;
+           color:#8CF0A4; background:rgba(0,0,0,.5); padding:3px 9px; border-radius:999px;
+           font-variant-numeric:tabular-nums; }
+  /* 记录左滑删除：红色删除钮在底层，行内容横移露出 */
+  .histdelbtn{ position:absolute; top:0; right:0; bottom:0; width:84px; border:0;
+               background:var(--accent); color:#FFF; font-size:13px; font-weight:800;
+               cursor:pointer; }
+  .histdelbtn:active{ background:var(--accent-press); }
+  .histslide{ position:relative; z-index:1; background:var(--glass);
+              border:1px solid var(--line); border-radius:20px;
+              transition:transform .28s cubic-bezier(.32,.72,.24,1);
+              will-change:transform; touch-action:pan-y; }
+  .histslide.dragging{ transition:none; }
+
+  /* 转换页 */
+  .convpanel{ display:none; padding:2px 2px 4px; }
+  .convpanel.open{ display:block; }
+  .convfile{ color:var(--sub); font-size:12px; line-height:1.55; margin-top:8px;
+             word-break:break-all; }
+  .convrow{ display:flex; align-items:center; gap:8px; margin-top:9px; }
+  .convrow label{ font-size:12.5px; font-weight:700; flex:none; width:74px; }
+  .convrow input[type=number]{ flex:1; min-width:0; border:1px solid var(--line);
+    border-radius:12px; padding:8px 10px; font-size:13px; background:var(--input);
+    color:var(--text); outline:none; font-family:inherit; }
+  .convchips{ display:flex; gap:7px; flex-wrap:wrap; margin-top:9px; }
+  .convresult{ display:none; margin-top:10px; padding:9px 11px; border-radius:14px;
+    font-size:12.5px; line-height:1.6; background:var(--glass2); word-break:break-all; }
+  .convresult.error{ background:var(--warnbg); color:var(--accent); }
+  .convprog{ display:none; margin-top:10px; }
+  .empty{ color:var(--sub); font-size:12.5px; text-align:center; padding:24px 0; }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div id="fpsTag">-- fps</div>
+<div class="viewport" id="viewport">
+<div class="track" id="track">
+
+  <!-- 解析页 -->
+  <section class="page" id="page-parse">
+    <h1 class="pagetitle">胖墩解析</h1>
+    <p class="pagesub">X / 抖音 / 快手 / 小红书 / B站 / 微博 / 公众号，提文案、图片、视频</p>
+    <div class="segment glass" id="modeSeg">
+      <div class="segind"></div>
+      <button data-mode="local" onclick="setMode('local')">本地解析</button>
+      <button data-mode="api" onclick="setMode('api')">接口解析</button>
+    </div>
+    <div class="card glass">
+      <div class="cardhead"><div class="t">解析卡片</div><div class="r" id="modeHint"></div></div>
+      <div class="inputwrap">
+        <textarea id="input" placeholder="粘贴链接，或整段分享文案（自动抽链接）"></textarea>
+        <button class="clearx" id="clearX" onclick="clearInput()">✕</button>
+      </div>
+      <div class="btnrow">
+        <button class="ghostbtn" onclick="pasteIt()">粘贴剪贴板</button>
+      </div>
+      <button class="bigbtn" id="goBtn" onclick="doExtract()">开始解析</button>
+      <div class="status" id="status"></div>
+      <div class="hint" id="parseHint"></div>
+    </div>
+    <div id="result"></div>
+  </section>
+
+  <!-- 记录页 -->
+  <section class="page" id="page-record">
+    <h1 class="pagetitle">记录</h1>
+    <p class="pagesub">按视频、图片查看本机记录，点开可回看结果。</p>
+    <div class="segment glass" id="histSeg">
+      <div class="segind"></div>
+      <button data-cat="all" onclick="setHistCat('all')">全部</button>
+      <button data-cat="video" onclick="setHistCat('video')">视频</button>
+      <button data-cat="image" onclick="setHistCat('image')">图片</button>
+    </div>
+    <div id="history"></div>
+    <div class="btnrow"><button class="ghostbtn" onclick="clearHistory()">清空全部记录</button></div>
+  </section>
+
+
+  <!-- 转换页 -->
+  <section class="page" id="page-convert">
+    <h1 class="pagetitle">转换</h1>
+    <p class="pagesub">音视频与图片格式互转，全部在本机处理，不上传。</p>
+
+    <div class="card glass" id="conv-live">
+      <div class="rowitem" style="padding:0;margin:0" onclick="toggleConv('live')">
+        <div class="iconbox"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm6 4v6l5-3-5-3Z"/></svg></div>
+        <div class="rowmain"><div class="t">视频转实况动图</div>
+          <div class="s">把视频片段生成实况照片，图库长按播放</div></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="convpanel" id="panel-live">
+        <div class="btnrow"><button class="ghostbtn" onclick="pickConv('live')">选择视频</button></div>
+        <div class="convfile" id="file-live">还没选文件</div>
+        <div class="convrow"><label>起始秒</label>
+          <input type="number" id="live-start" value="0" min="0" step="0.5"></div>
+        <div class="convrow"><label>片段时长</label>
+          <input type="number" id="live-dur" value="3" min="0.5" max="10" step="0.5"></div>
+        <div class="convrow"><label>封面时刻</label>
+          <input type="number" id="live-cover" value="0" min="0" step="0.5"></div>
+        <div class="hint">生成实况 JPG，可在华为图库长按播放（已真机验证）。</div>
+        <button class="bigbtn" id="go-live" onclick="startConv('live')">开始转换</button>
+        <div class="convprog" id="prog-live"><div class="bar"><i></i></div>
+          <div class="hint" id="progtext-live"></div></div>
+        <div class="convresult" id="result-live"></div>
+      </div>
+    </div>
+
+    <div class="card glass" id="conv-bgm">
+      <div class="rowitem" style="padding:0;margin:0" onclick="toggleConv('bgm')">
+        <div class="iconbox"><svg viewBox="0 0 24 24"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.5 0 1 .1 1.5.3V4h11v3H9v11.5Zm9-1A3.5 3.5 0 1 1 14.5 14c.5 0 1 .1 1.5.3V7h2v10.5Z"/></svg></div>
+        <div class="rowmain"><div class="t">视频提取背景音</div>
+          <div class="s">分离视频里的音轨并导出</div></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="convpanel" id="panel-bgm">
+        <div class="btnrow"><button class="ghostbtn" onclick="pickConv('bgm')">选择视频</button></div>
+        <div class="convfile" id="file-bgm">还没选文件</div>
+        <div class="convchips" id="bgm-format">
+          <button class="chip on" data-fmt="m4a" onclick="selectChip('bgm-format',this)">M4A（原音轨）</button>
+          <button class="chip" data-fmt="wav" onclick="selectChip('bgm-format',this)">WAV（无损）</button>
+        </div>
+        <div class="hint">系统没有 MP3 编码器，不提供 MP3 导出，避免假转。</div>
+        <button class="bigbtn" id="go-bgm" onclick="startConv('bgm')">开始提取</button>
+        <div class="convprog" id="prog-bgm"><div class="bar"><i></i></div>
+          <div class="hint" id="progtext-bgm"></div></div>
+        <div class="convresult" id="result-bgm"></div>
+      </div>
+    </div>
+
+    <div class="card glass" id="conv-compress">
+      <div class="rowitem" style="padding:0;margin:0" onclick="toggleConv('compress')">
+        <div class="iconbox"><svg viewBox="0 0 24 24"><path d="M9 3H4a1 1 0 0 0-1 1v5h2V5h4V3Zm6 0v2h4v4h2V4a1 1 0 0 0-1-1h-5ZM3 15v5a1 1 0 0 0 1 1h5v-2H5v-4H3Zm18 0h-2v4h-4v2h5a1 1 0 0 0 1-1v-5Z"/></svg></div>
+        <div class="rowmain"><div class="t">压缩视频或图片</div>
+          <div class="s">减小体积，尽量保留可用画质</div></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="convpanel" id="panel-compress">
+        <div class="btnrow"><button class="ghostbtn" onclick="pickConv('compress')">选择视频或图片</button></div>
+        <div class="convfile" id="file-compress">还没选文件</div>
+        <div class="convchips" id="compress-tier">
+          <button class="chip" data-tier="0" onclick="selectChip('compress-tier',this)">高清</button>
+          <button class="chip on" data-tier="1" onclick="selectChip('compress-tier',this)">均衡</button>
+          <button class="chip" data-tier="2" onclick="selectChip('compress-tier',this)">小体积</button>
+        </div>
+        <div class="hint">视频会重新编码，长视频耗时较久；图片输出 JPG。</div>
+        <button class="bigbtn" id="go-compress" onclick="startConv('compress')">开始压缩</button>
+        <div class="convprog" id="prog-compress"><div class="bar"><i></i></div>
+          <div class="hint" id="progtext-compress"></div></div>
+        <div class="convresult" id="result-compress"></div>
+      </div>
+    </div>
+
+    <div class="card glass" id="conv-audio">
+      <div class="rowitem" style="padding:0;margin:0" onclick="toggleConv('audio')">
+        <div class="iconbox"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 1 1-6 0V6a3 3 0 0 1 3-3Zm7 8a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V22h2v-2.06A9 9 0 0 0 21 11h-2Z"/></svg></div>
+        <div class="rowmain"><div class="t">音频格式转换</div>
+          <div class="s">在常见音频格式之间互转</div></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="convpanel" id="panel-audio">
+        <div class="btnrow"><button class="ghostbtn" onclick="pickConv('audio')">选择音频</button></div>
+        <div class="convfile" id="file-audio">还没选文件</div>
+        <div class="convchips" id="audio-format">
+          <button class="chip on" data-fmt="m4a" onclick="selectChip('audio-format',this)">转 M4A</button>
+          <button class="chip" data-fmt="wav" onclick="selectChip('audio-format',this)">转 WAV</button>
+        </div>
+        <div class="hint">可读 MP3/M4A/WAV/FLAC 等系统能解码的音频；输出只做 M4A/WAV（系统无 MP3 编码器）。</div>
+        <button class="bigbtn" id="go-audio" onclick="startConv('audio')">开始转换</button>
+        <div class="convprog" id="prog-audio"><div class="bar"><i></i></div>
+          <div class="hint" id="progtext-audio"></div></div>
+        <div class="convresult" id="result-audio"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 设置页 -->
+  <section class="page" id="page-settings">
+    <h1 class="pagetitle">设置</h1>
+    <p class="pagesub">外观、接口密钥和账号都在这里。</p>
+
+    <div class="card glass">
+      <div class="cardhead"><div class="t">外观</div></div>
+      <div class="segment glass" id="themeSeg" style="margin-bottom:2px">
+        <div class="segind"></div>
+        <button data-theme="light" onclick="setThemeMode('light')">浅色</button>
+        <button data-theme="dark" onclick="setThemeMode('dark')">深色</button>
+        <button data-theme="system" onclick="setThemeMode('system')">跟随系统</button>
+      </div>
+      <div class="switchrow">
+        <div class="lab">显示帧率<div class="sub2">左上角小字实时显示 fps</div></div>
+        <label class="switch"><input type="checkbox" id="fpsToggle" onchange="setShowFps(this.checked)"><span class="tr"></span></label>
+      </div>
+    </div>
+
+    <div class="card glass">
+      <div class="cardhead"><div class="t">接口密钥</div><div class="r">BugPk</div></div>
+      <div class="inputwrap">
+        <input type="password" id="bugpkKey" placeholder="粘贴你的 BugPk 全站 Key" autocomplete="off">
+        <button class="eye" id="eyeBtn" onclick="toggleKeyVisible()">显示</button>
+      </div>
+      <div class="btnrow">
+        <button class="ghostbtn" onclick="pasteKey()">粘贴</button>
+        <button class="ghostbtn" onclick="saveKey()">保存</button>
+        <button class="ghostbtn" onclick="clearKey()">清除</button>
+      </div>
+      <div class="hint" id="keyState"></div>
+      <div class="hint">密钥只存在这台手机本地，不进安装包。接口解析时链接会发到 api.bugpk.cn 解析；抖音走原画接口，其他平台（含 X）走聚合接口。本地解析默认不发第三方（只有 X 敏感帖主通道提不了时，会向备用镜像站查一次推文编号，结果里会标明）；本地提不了时若填了密钥会自动走接口兜底。</div>
+    </div>
+
+    <div class="card glass">
+      <div class="cardhead"><div class="t">X 敏感内容</div></div>
+      <div class="hint" style="margin-top:0" id="xState">未登录。公开推文免登录可提；X 要求登录查看的敏感内容，需先登录你本人账号。</div>
+      <div class="btnrow">
+        <button class="ghostbtn" onclick="Pangdun.openXLogin()">登录 X</button>
+        <button class="ghostbtn" onclick="Pangdun.xLogout()">退出并清除会话</button>
+      </div>
+      <div class="hint">会话只存在这台手机本地，不外发、不经过胖墩云端。</div>
+    </div>
+
+    <div class="card glass">
+      <div class="cardhead"><div class="t">关于</div></div>
+      <div class="hint" style="margin-top:0" id="aboutText">胖墩链接提取。直链有时效，提完尽快下载保存。</div>
+    </div>
+  </section>
+
+</div>
+</div>
+
+<nav class="bottomnav glass" id="bottomnav">
+  <div class="navind" id="navind"></div>
+  <button id="nav-parse" onclick="goPage(0)">
+    <svg viewBox="0 0 24 24"><path d="M21.9 2.1 2.7 10.6c-.9.4-.9 1.7.1 2l4.7 1.5 1.8 5.7c.3.9 1.4 1.1 2 .4l2.5-2.6 4.9 3.6c.8.6 2 .2 2.2-.8l2.3-16.3c.2-1-.8-1.9-1.7-1.5ZM8.6 13.2l9.9-6.2-8.3 7.1-1.6-.9Z"/></svg>解析</button>
+  <button id="nav-record" onclick="goPage(1)">
+    <svg viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3H3V5Zm0 5h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Zm7 3v2h4v-2h-4Z"/></svg>记录</button>
+  <button id="nav-convert" onclick="goPage(2)">
+    <svg viewBox="0 0 24 24"><path d="M7 4 3.5 7.5 7 11V8h10V6H7V4Zm10 16 3.5-3.5L17 13v3H7v2h10v2Z"/></svg>转换</button>
+  <button id="nav-settings" onclick="goPage(3)">
+    <svg viewBox="0 0 24 24"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Zm9.4 5.1 2-1.2-2-3.4-2.2.9a8.2 8.2 0 0 0-1.7-1L17.2 6h-4l-.3 2.9a8.2 8.2 0 0 0-1.7 1l-2.2-.9-2 3.4 2 1.2a8.4 8.4 0 0 0 0 2l-2 1.2 2 3.4 2.2-.9c.5.4 1.1.8 1.7 1l.3 2.9h4l.3-2.9c.6-.2 1.2-.6 1.7-1l2.2.9 2-3.4-2-1.2a8.4 8.4 0 0 0 0-2Z" transform="scale(.92) translate(1 1)"/></svg>设置</button>
+</nav>
+
+<div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <img id="lbimg" referrerpolicy="no-referrer" alt="">
+  <video id="lbvideo" controls playsinline loop preload="metadata"></video>
+  <div class="lbbar">
+    <span class="lbcount" id="lbcount"></span>
+    <button class="lbsave alt" id="lbSaveLive" style="display:none"
+      onclick="event.stopPropagation();saveLightboxLive()">保存动态</button>
+    <button class="lbsave" id="lbSaveLivePhoto" style="display:none"
+      onclick="event.stopPropagation();saveLightboxLivePhoto()">保存实况照片</button>
+    <button class="lbsave" onclick="event.stopPropagation();saveLightbox()">保存图片</button>
+  </div>
+</div>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var current = null;
+var histCat = 'all';
+var selVideo = 0;        // 当前选中的清晰度下标（归一化列表）
+var normVideos = [];     // 当前视频组归一化清晰度 {url, chip, p}
+var normGroups = [];     // 全部视频组 {cover,duration,qualities}
+var selGroup = 0;        // 当前视频下标
+var lbIndex = 0;
+var probeSeq = 0;      // 探头请求批次，防旧结果回填
+var expandedHist = -1; // 记录展开下标
+
+var ICONS = {
+  video:'<svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm6 4v6l5-3-5-3Z"/></svg>',
+  image:'<svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3.5 3A1.8 1.8 0 1 0 7.5 10.6 1.8 1.8 0 0 0 7.5 7ZM5 18h14l-4.5-6-3.5 4.5L8.5 13 5 18Z"/></svg>',
+  text:'<svg viewBox="0 0 24 24"><path d="M5 3h11l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm10 1.5V9h4.5L15 4.5ZM7 13h10v2H7v-2Zm0 4h7v2H7v-2Z"/></svg>',
+  audio:'<svg viewBox="0 0 24 24"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.5 0 1 .1 1.5.3V4h11v3H9v11.5Zm9-1A3.5 3.5 0 1 1 14.5 14c.5 0 1 .1 1.5.3V7h2v10.5Z"/></svg>'
+};
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+/* ---------- 分段胶囊指示器 ---------- */
+function moveSegInd(segId, idx){
+  var seg = $(segId); if (!seg) return;
+  var btns = seg.querySelectorAll('button');
+  var ind = seg.querySelector('.segind');
+  if (!btns.length || !ind) return;
+  var w = (seg.clientWidth - 8) / btns.length;
+  ind.style.width = w + 'px';
+  ind.style.transform = 'translateX(' + (idx * w) + 'px)';
+}
+function segSelect(segId, attr, val){
+  var btns = $(segId).querySelectorAll('button');
+  for (var i=0;i<btns.length;i++) {
+    var on = btns[i].getAttribute(attr) === val;
+    btns[i].className = on ? 'on' : '';
+    if (on) moveSegInd(segId, i);
+  }
+}
+
+/* ---------- 主题 ---------- */
+function themeMode(){ return localStorage.getItem('themeMode') || 'system'; }
+var systemDark = null;  // 原生层 uiMode 推送值；WebView 里 prefers-color-scheme 不可靠
+window.onSystemTheme = function(dark){ systemDark = !!dark; applyTheme(); };
+function applyTheme(){
+  var m = themeMode();
+  var sysDark = systemDark !== null ? systemDark
+    : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var dark = m === 'dark' || (m === 'system' && sysDark);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  segSelect('themeSeg', 'data-theme', m);
+  try { Pangdun.setTheme(dark); } catch(e){}
+}
+function setThemeMode(m){ localStorage.setItem('themeMode', m); applyTheme(); }
+if (window.matchMedia) {
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', applyTheme);
+}
+
+/* ---------- 四页滑动切换 ---------- */
+var PAGES = ['parse','record','convert','settings'];
+var curPage = 0;
+function pageWidth(){ return $('viewport').clientWidth; }
+function setTrack(px, animate){
+  var track = $('track');
+  track.classList.toggle('dragging', !animate);
+  track.style.transform = 'translateX(' + px + 'px)';
+  // 底部指示器跟随
+  var nav = $('bottomnav'), ind = $('navind');
+  var w = (nav.clientWidth - 12) / PAGES.length;
+  ind.style.width = w + 'px';
+  var prog = pageWidth() ? (-px / pageWidth()) : 0;
+  prog = Math.max(0, Math.min(PAGES.length - 1, prog));
+  ind.style.transition = animate ? 'transform .42s cubic-bezier(.32,.72,.24,1)' : 'none';
+  ind.style.transform = 'translateX(' + (prog * w) + 'px)';
+  var near = Math.round(prog);
+  PAGES.forEach(function(p, i){ $('nav-'+p).className = i === near ? 'on' : ''; });
+}
+function goPage(i){
+  if (typeof closeHistSwipe === 'function') closeHistSwipe();
+  curPage = Math.max(0, Math.min(PAGES.length - 1, i));
+  var track = $('track');
+  track.classList.remove('dragging');
+  void track.offsetWidth; // 强制重排，吸附动画从当前位置出发
+  setTrack(-curPage * pageWidth(), true);
+  if (curPage === 1) renderHistory();
+}
+function showPage(name){ goPage(PAGES.indexOf(name)); }
+
+(function initSwipe(){
+  var vp = $('viewport');
+  var sx=0, sy=0, dx=0, lastX=0, lastT=0, vel=0, mode=0, rafId=0, dragSeq=0;
+  // mode: 0未定 1横滑 2纵滚/放弃
+  function noSwipe(el){
+    return el && el.closest &&
+      el.closest('textarea,input,video,audio,.chips,.grid,.lightbox,.text,.bottomnav,.histslide');
+  }
+  function cancelRaf(){ if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+  // 强制吸附整页：任何结束路径（松手/取消/多指/方向放弃）都走这里，绝不停中间
+  function snap(){
+    cancelRaf(); dragSeq++;
+    document.body.classList.remove('swiping');
+    if (mode !== 1) { mode = 0; dx = 0; vel = 0; return; }  // 没横滑不吸附，避免点按触发重渲染吃掉 click
+    var target = curPage;
+    if (mode === 1) {
+      if (dx < -pageWidth() * 0.18 || vel < -0.45) target = curPage + 1;
+      else if (dx > pageWidth() * 0.18 || vel > 0.45) target = curPage - 1;
+    }
+    mode = 0; dx = 0; vel = 0;
+    goPage(target);
+  }
+  vp.addEventListener('touchstart', function(e){
+    if (mode === 1) snap();           // 上一段拖动没收尾，先吸附再开始
+    if (e.touches.length !== 1 || noSwipe(e.target)) { mode = 2; return; }
+    var t = e.touches[0];
+    sx = lastX = t.clientX; sy = t.clientY; dx = 0; vel = 0; mode = 0;
+    lastT = Date.now(); dragSeq++;
+  }, {passive:true});
+  vp.addEventListener('touchmove', function(e){
+    if (e.touches.length !== 1) { if (mode === 1) snap(); mode = 2; return; }
+    if (mode === 2) return;
+    var t = e.touches[0];
+    var mx = t.clientX - sx, my = t.clientY - sy;
+    if (mode === 0) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      mode = Math.abs(mx) > Math.abs(my) * 1.25 ? 1 : 2;
+      if (mode === 2) return;
+      document.body.classList.add('swiping');
+    }
+    e.preventDefault();
+    var now = Date.now(), dt = Math.max(1, now - lastT);
+    vel = 0.7 * vel + 0.3 * ((t.clientX - lastX) / dt);
+    lastX = t.clientX; lastT = now;
+    dx = mx;
+    var px = -curPage * pageWidth() + dx;
+    var min = -(PAGES.length - 1) * pageWidth(), max = 0;
+    if (px > max) px = max + (px - max) * 0.35;
+    if (px < min) px = min + (px - min) * 0.35;
+    var seq = dragSeq;
+    cancelRaf();
+    rafId = requestAnimationFrame(function(){
+      rafId = 0;
+      if (seq !== dragSeq || mode !== 1) return;  // 已松手/取消，丢弃过期帧
+      setTrack(px, false);
+    });
+  }, {passive:false});
+  vp.addEventListener('touchend', snap);
+  vp.addEventListener('touchcancel', snap);
+  window.addEventListener('blur', function(){ if (mode === 1) snap(); });
+  window.addEventListener('resize', function(){
+    cancelRaf(); dragSeq++;
+    setTrack(-curPage * pageWidth(), false);
+    segSelect('modeSeg','data-mode',extractMode());
+    segSelect('themeSeg','data-theme',themeMode());
+    segSelect('histSeg','data-cat',histCat);
+  });
+})();
+
+/* ---------- 提取方式 ---------- */
+function extractMode(){ return localStorage.getItem('extractMode') || 'local'; }
+function setMode(m){
+  localStorage.setItem('extractMode', m);
+  segSelect('modeSeg', 'data-mode', m);
+  $('modeHint').textContent = m === 'api' ? 'BugPk 接口' : '本机解析';
+  $('parseHint').textContent = m === 'api'
+    ? '接口解析：链接会发到 BugPk 服务器解析（抖音原画、其他聚合，含 X），失败自动切本地。需先在设置填密钥。也可以在别的 App 点「分享 → 胖墩」。'
+    : '本地解析：链接默认不出手机，提不了时若填了密钥会自动走接口兜底。也可以在别的 App 点「分享 → 胖墩」。';
+}
+
+/* ---------- 解析 ---------- */
+function setStatus(kind, html){
+  var el = $('status');
+  el.className = 'status' + (kind ? ' ' + kind : '');
+  el.innerHTML = html || '';
+}
+function pasteIt(){
+  var t = Pangdun.pasteClipboard();
+  if (t) { $('input').value = t; onInputChange(); setStatus('', ''); }
+  else setStatus('error', '剪贴板是空的，先去复制链接再回来粘贴。');
+}
+function clearInput(){ $('input').value=''; onInputChange(); setStatus('',''); }
+function onInputChange(){
+  $('clearX').style.display = $('input').value ? 'block' : 'none';
+}
+function doExtract(){
+  var text = $('input').value.trim();
+  if (!text) { setStatus('error', '先粘贴链接再解析。'); return; }
+  var mode = extractMode();
+  var key = (localStorage.getItem('bugpkKey') || '').trim();
+  if (mode === 'api' && !key) {
+    setStatus('error', '<b>还没填接口密钥</b><br>接口解析需要 BugPk 密钥，去「设置 → 接口密钥」填上再试，或切回本地解析。');
+    return;
+  }
+  $('goBtn').disabled = true;
+  $('goBtn').textContent = '解析中…';
+  setStatus('loading', '<span class="spin"></span>' +
+    (mode === 'api' ? '接口解析中…' : '本地解析中…'));
+  Pangdun.extract(text, key, mode);
+}
+window.onExtractResult = function(jsonStr){
+  $('goBtn').disabled = false;
+  $('goBtn').textContent = '开始解析';
+  var r;
+  try { r = JSON.parse(jsonStr); } catch(e){ setStatus('error','结果解析出错，请重试。'); return; }
+  if (!r.ok) {
+    setStatus('error', '<b>' + esc(r.errorTitle || '解析失败') + '</b><br>' + esc(r.error || ''));
+    return;
+  }
+  setStatus('', '');
+  current = r;
+  renderResult(r);
+  saveHistory(r);
+};
+
+function fileName(r, i){
+  return (r.platform || 'pangdun') + '_' + (r.title || r.author || 'media') + (i ? '_' + i : '');
+}
+
+/* ---------- 防盗链代理 ----------
+   微博 sinaimg 等图床网页直连裂图：图片走原生桥接取图回 data URI；
+   视频/音频直链改写 pangdun.proxy 由原生拦截带 Referer 转发（支持 Range）。 */
+var ANTI_HOTLINK = /sinaimg|weibo|weibocdn|hdslb|bilivideo|bilibili|xhscdn|xiaohongshu|byteimg|douyin|snssdk|iesdouyin|kwimgs|kuaishou|gifshow|qpic\.cn|mmbiz/i;
+function needsProxy(url){ return !!url && /^https?:/i.test(url) && ANTI_HOTLINK.test(url); }
+var proxyBaseCache = null;
+function mediaProxyUrl(url){
+  if (proxyBaseCache === null) {
+    try { proxyBaseCache = Pangdun.proxyBase() || ''; } catch(e){ proxyBaseCache = ''; }
+  }
+  if (proxyBaseCache)
+    return proxyBaseCache + '/media?u=' + encodeURIComponent(url);
+  return 'https://pangdun.proxy/media?u=' + encodeURIComponent(url);
+}
+function isProxySrc(src){
+  return src.indexOf('pangdun.proxy') >= 0 || src.indexOf('127.0.0.1') >= 0;
+}
+function previewSrc(url){ return needsProxy(url) ? mediaProxyUrl(url) : url; }
+
+var imgSeq = 0, imgPending = {};
+function requestProxyImg(target, url, maxDim){
+  var token = String(++imgSeq);
+  imgPending[token] = target;
+  try { Pangdun.fetchImage(url, token, maxDim || 800); }
+  catch(e){ delete imgPending[token]; }
+}
+window.onImageData = function(token, data){
+  var t = imgPending[token];
+  delete imgPending[token];
+  if (!t) return;
+  if (typeof t === 'function') { t(data); return; }
+  if (data) { t.src = data; }
+  else if (t.getAttribute('data-fallback') === 'remove') { t.remove(); }
+  else { t.classList.add('imgbroken'); }
+};
+/* 直连图加载失败时自动改走原生取图兜底一次 */
+function proxyImgFallback(el){
+  if (el.getAttribute('data-pdone')) {
+    if (el.getAttribute('data-fallback') === 'remove') el.remove();
+    return;
+  }
+  el.setAttribute('data-pdone', '1');
+  var url = el.getAttribute('data-orig');
+  if (url) requestProxyImg(el, url, parseInt(el.getAttribute('data-pdim') || '800', 10));
+}
+/* 生成 img 标签：防盗链域名不直连（等原生回填），其他直连+失败兜底 */
+function imgTag(url, attrs, maxDim){
+  if (needsProxy(url)) {
+    return '<img ' + attrs + ' data-pimg="' + esc(url) + '" data-pdim="' + (maxDim || 800) + '">';
+  }
+  return '<img ' + attrs + ' src="' + esc(url) + '" referrerpolicy="no-referrer"'
+       + ' data-orig="' + esc(url) + '" data-pdim="' + (maxDim || 800)
+       + '" onerror="proxyImgFallback(this)">';
+}
+function hydrateProxyImages(root){
+  if (!root) return;
+  root.querySelectorAll('img[data-pimg]').forEach(function(el){
+    var url = el.getAttribute('data-pimg');
+    el.removeAttribute('data-pimg');
+    requestProxyImg(el, url, parseInt(el.getAttribute('data-pdim') || '800', 10));
+  });
+}
+
+/* ---------- 文件大小 ---------- */
+function fmtSize(bytes){
+  if (!bytes || bytes <= 0) return '';
+  if (bytes < 1024) return bytes + 'B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(0) + 'KB';
+  if (bytes < 1024*1024*1024) {
+    var mb = bytes/1048576;
+    return (mb >= 100 ? mb.toFixed(0) : mb.toFixed(1)) + 'MB';
+  }
+  return (bytes/1073741824).toFixed(2) + 'GB';
+}
+/* item: {size,sizeLabel,bitrate,duration,approx} -> 显示文案，问不到返回''不编数 */
+function sizeText(it){
+  if (!it) return '';
+  if (it.size > 0) return (it.approx ? '约 ' : '') + fmtSize(it.size);
+  if (it.sizeLabel) return it.sizeLabel;
+  if (it.bitrate > 10000 && it.duration > 0)
+    return '约 ' + fmtSize(it.bitrate * it.duration / 8);
+  return '';
+}
+function probeSizes(r){
+  var seq = ++probeSeq;
+  function ask(kind, i, url){
+    try { Pangdun.probeSize(url, seq + ':' + kind + ':' + i); } catch(e){}
+  }
+  normGroups.forEach(function(g, gi){
+    g.qualities.forEach(function(v, i){ if (!sizeText(v)) ask('v', gi + '.' + i, v.url); });
+  });
+  (r.audios || []).forEach(function(a, i){ if (!sizeText(a)) ask('a', i, a.url); });
+  (r.images || []).forEach(function(im, i){ if (!sizeText(im)) ask('i', i, im.url); });
+}
+window.onProbeSize = function(token, bytes){
+  var parts = String(token).split(':');
+  if (parseInt(parts[0], 10) !== probeSeq || !(bytes > 0) || !current) return;
+  var kind = parts[1], i = parseInt(parts[2], 10);
+  var it = kind === 'v' ? (function(){
+        var gp = String(parts[2]).split('.');
+        var g = normGroups[parseInt(gp[0], 10)];
+        return g && g.qualities[parseInt(gp[1], 10)];
+      })()
+         : kind === 'a' ? (current.audios || [])[i]
+         : (current.images || [])[i];
+  if (!it) return;
+  it.size = bytes; it.approx = false;
+  refreshSizeUI();
+};
+function refreshSizeUI(){
+  var chips = document.querySelectorAll('#qualityChips .chip');
+  normVideos.forEach(function(v, i){
+    if (!chips[i]) return;
+    var sz = sizeText(v);
+    chips[i].innerHTML = esc(v.chip) + (sz ? '<span class="sz">' + esc(sz) + '</span>' : '');
+  });
+  var btn = $('dlVideoBtn');
+  if (btn && normVideos[selVideo]) {
+    var sz2 = sizeText(normVideos[selVideo]);
+    btn.textContent = '下载 ' + normVideos[selVideo].chip + (sz2 ? ' · ' + sz2 : '');
+  }
+  document.querySelectorAll('[data-audio-dl]').forEach(function(b){
+    var a = (current.audios || [])[parseInt(b.getAttribute('data-audio-dl'), 10)];
+    var sz3 = sizeText(a);
+    b.textContent = '下载音频' + (sz3 ? ' · ' + sz3 : '');
+  });
+  updateVideoSum();
+  document.querySelectorAll('[data-img-sz]').forEach(function(b){
+    var im = (current.images || [])[parseInt(b.getAttribute('data-img-sz'), 10)];
+    var sz4 = sizeText(im);
+    b.textContent = sz4; b.style.display = sz4 ? 'block' : 'none';
+  });
+}
+
+/* 清晰度归一化：解析 p 数、去重、从高到低排序 */
+function normalizeVideos(videos){
+  var seen = {}, list = [];
+  (videos || []).forEach(function(v, idx){
+    if (!v || !v.url || seen[v.url]) return;
+    seen[v.url] = 1;
+    var label = String(v.label || '');
+    var p = 0, m = label.match(/(\d{3,4})\s*p/i);
+    if (m) p = parseInt(m[1], 10);
+    else {
+      var wh = label.match(/(\d+)\s*[×x]\s*(\d+)/);
+      if (wh) p = Math.min(parseInt(wh[1],10), parseInt(wh[2],10));
+    }
+    var clean = label.replace(/^视频\s*/,'').replace(/^备选\s*/,'').trim();
+    var chip = p ? p + 'p'
+      : (/^(unknown|未知|视频|备选|)$/i.test(clean) ? '' : clean);
+    list.push({ url: v.url, chip: chip, p: p, idx: idx,
+                size: v.size || 0, sizeLabel: v.sizeLabel || '',
+                bitrate: v.bitrate || 0, duration: v.duration || 0 });
+  });
+  function rankSize(v){ return v.size || (v.bitrate && v.duration ? v.bitrate * v.duration / 8 : 0); }
+  list.sort(function(a, b){
+    if (b.p !== a.p) return b.p - a.p;
+    if (!a.p && !b.p && rankSize(b) !== rankSize(a)) return rankSize(b) - rankSize(a);
+    return a.idx - b.idx;
+  });
+  // 同清晰度只留第一个
+  var seenP = {}, out = [];
+  list.forEach(function(v){
+    if (v.p && seenP[v.p]) return;
+    if (v.p) seenP[v.p] = 1;
+    out.push(v);
+  });
+  /* 接口没给清晰度名（unknown/空）：按大小顺序标 高清/标清/流畅，单个标原画 */
+  var unnamed = out.filter(function(v){ return !v.chip; });
+  if (unnamed.length === 1 && out.length === 1) unnamed[0].chip = '原画';
+  else {
+    var names = ['高清', '标清', '流畅'];
+    unnamed.forEach(function(v, i){
+      v.chip = names[i] || ('流畅' + (i - 1));
+    });
+  }
+  return out;
+}
+
+function fmtDur(sec){
+  if (!sec || !isFinite(sec)) return '';
+  var s = Math.round(sec);
+  return Math.floor(s/60) + ':' + ('0' + (s%60)).slice(-2);
+}
+/* 多视频组归一化：videoGroups 优先，旧结构 videos 包成一组（历史兼容） */
+function normalizeGroups(r){
+  var groups = [];
+  if (r.videoGroups && r.videoGroups.length) {
+    r.videoGroups.forEach(function(g){
+      var q = normalizeVideos(g.qualities || []);
+      if (q.length) groups.push({ cover: g.cover || '', duration: g.duration || 0,
+                                  qualities: q });
+    });
+  }
+  if (!groups.length && r.videos && r.videos.length) {
+    var q2 = normalizeVideos(r.videos);
+    if (q2.length) groups.push({ cover: r.cover || '',
+      duration: (q2[0] && q2[0].duration) || 0, qualities: q2 });
+  }
+  return groups;
+}
+function qualityChipsHtml(){
+  return normVideos.map(function(v, i){
+    var sz = sizeText(v);
+    return '<button class="chip' + (i === selVideo ? ' on' : '') + '" data-i="' + i
+         + '" onclick="selectQuality(' + i + ')">' + esc(v.chip)
+         + (sz ? '<span class="sz">' + esc(sz) + '</span>' : '') + '</button>';
+  }).join('');
+}
+function renderResult(r){
+  normGroups = normalizeGroups(r);
+  selGroup = 0;
+  normVideos = normGroups.length ? normGroups[0].qualities : [];
+  selVideo = 0;
+  var h = '<div class="secrow"><span class="tag">' + esc(r.platform) + '</span>'
+        + '<span class="chan">' + esc(r.channel || '') + '</span></div>';
+  if (r.cover && !normVideos.length)
+    h += imgTag(r.cover, 'class="cover" data-fallback="remove"', 1080);
+  if (r.title) h += '<div class="restitle">' + esc(r.title) + '</div>';
+  if (r.author) h += '<div class="resauthor">' + esc(r.author)
+    + (r.authorHandle ? ' · ' + esc(r.authorHandle) : '') + '</div>';
+  if (r.note) h += '<div class="note">' + esc(r.note) + '</div>';
+  h += '<div class="progress glass" id="dlProgress"></div>';
+
+  /* 视频合并卡片：预览 + 清晰度标签 + 一个下载按钮 */
+  if (normVideos.length) {
+    var g0 = normGroups[0];
+    h += '<div class="card glass" id="videoCard">'
+       + '<div class="cardhead clickable" onclick="toggleFold(this)"><div class="iconbox">' + ICONS.video + '</div>'
+       + '<div class="t">视频预览</div><span class="foldsum" id="videoSum"></span>'
+       + '<span class="r" id="videoMeta"></span><span class="foldchev">▾</span></div>'
+       + '<div class="collapse-body"><div class="collapse-inner"><div class="collapse-pad">'
+       + (normGroups.length > 1
+          ? '<div class="chips vswitch" id="videoSwitch">'
+            + normGroups.map(function(g, i){
+                return '<button class="chip' + (i === 0 ? ' on' : '')
+                     + '" onclick="selectGroup(' + i + ')">视频' + (i + 1)
+                     + (g.duration ? '<span class="sz">' + fmtDur(g.duration) + '</span>' : '')
+                     + '</button>';
+              }).join('')
+            + '</div>'
+          : '')
+       + '<div class="previewwrap">'
+       + '<video id="preview" controls playsinline preload="metadata"'
+       + ((g0.cover || r.cover) && !needsProxy(g0.cover || r.cover)
+            ? ' poster="' + esc(g0.cover || r.cover) + '"' : '')
+       + ' src="' + esc(previewSrc(normVideos[0].url)) + '"></video>'
+       + '<div class="previewfail" id="previewFail">预览播不了（平台防盗链），不影响下载</div>'
+       + '</div>'
+       + '<div class="chips" id="qualityChips">' + qualityChipsHtml() + '</div>'
+       + '<button class="bigbtn" id="dlVideoBtn" onclick="dlSelectedVideo()">下载 '
+       + esc(normVideos[0].chip)
+       + (sizeText(normVideos[0]) ? ' · ' + esc(sizeText(normVideos[0])) : '') + '</button>'
+       + '<div class="btnrow"><button class="ghostbtn" onclick="copySelectedUrl()">复制直链</button></div>'
+       + '<div class="hint">点标签切换清晰度，预览和下载都跟着切；多个视频在上方切换；长按卡片也可复制直链。</div>'
+       + '</div></div></div></div>';
+  }
+
+  /* 音频卡片：试听 + 下载 */
+  if (r.audios && r.audios.length) {
+    h += '<div class="card glass collapsed"><div class="cardhead clickable" onclick="toggleFold(this)"><div class="iconbox">' + ICONS.audio
+       + '</div><div class="t">音频</div><span class="foldsum">' + r.audios.length + ' 首</span><span class="foldchev">▾</span></div>'
+       + '<div class="collapse-body"><div class="collapse-inner"><div class="collapse-pad">';
+    r.audios.forEach(function(a, i){
+      h += '<div class="audiorow"><div class="rowmain"><div class="t" style="font-size:13px">'
+         + esc(a.label || '背景音乐') + '</div></div>'
+         + '<audio controls preload="metadata" src="' + esc(previewSrc(a.url)) + '"></audio>'
+         + '<div class="btnrow"><button class="ghostbtn" data-audio-dl="' + i
+         + '" onclick="dlAudio(' + i + ')">下载音频'
+         + (sizeText(a) ? ' · ' + esc(sizeText(a)) : '') + '</button></div></div>';
+    });
+    h += '</div></div></div></div>';
+  }
+
+  /* 文案卡片：全文 + 复制 */
+  if (r.text) {
+    h += '<div class="card glass collapsed"><div class="cardhead clickable" onclick="toggleFold(this)"><div class="iconbox">' + ICONS.text
+       + '</div><div class="t">文案</div><span class="foldsum">' + r.text.length + ' 字</span><span class="foldchev">▾</span></div>'
+       + '<div class="collapse-body"><div class="collapse-inner"><div class="collapse-pad">'
+       + '<div class="text">' + esc(r.text) + '</div>'
+       + '<div class="btnrow"><button class="ghostbtn" onclick="copyCurrentText()">复制文案</button></div>'
+       + '</div></div></div></div>';
+  }
+
+  /* 图片卡片：网格 + 点开大图 */
+  if (r.images && r.images.length) {
+    h += '<div class="card glass collapsed"><div class="cardhead clickable" onclick="toggleFold(this)"><div class="iconbox">' + ICONS.image
+       + '</div><div class="t">图片</div><span class="foldsum">' + r.images.length + ' 张'
+       + (r.images.some(function(im){ return im.liveVideo; })
+          ? ' · ' + r.images.filter(function(im){ return im.liveVideo; }).length + ' 实况' : '')
+       + '</span><span class="foldchev">▾</span></div>'
+       + '<div class="collapse-body"><div class="collapse-inner"><div class="collapse-pad"><div class="grid">';
+    r.images.forEach(function(im, i){
+      h += '<figure>' + imgTag(im.thumb || im.url,
+             'loading="lazy" onclick="openLightbox(' + i + ')"', 600)
+         + '<span class="szbadge" data-img-sz="' + i + '"'
+         + (sizeText(im) ? '' : ' style="display:none"') + '>' + esc(sizeText(im)) + '</span>'
+         + (im.liveVideo ? '<span class="livebadge">实况</span>' : '')
+         + '<button onclick="event.stopPropagation();dlImage(' + i + ')">保存</button></figure>';
+    });
+    h += '</div></div></div></div></div>';
+  }
+  $('result').innerHTML = h;
+  hydrateProxyImages($('result'));
+  updateVideoSum();
+  probeSizes(r);
+
+  var pv = $('preview');
+  if (pv) {
+    var cover0 = (normGroups[0] && normGroups[0].cover) || r.cover;
+    if (cover0 && needsProxy(cover0)) {
+      requestProxyImg(function(data){ if (data && $('preview') === pv) pv.poster = data; },
+                      cover0, 1080);
+    }
+    pv.addEventListener('error', function(){
+      var cur = normVideos[selVideo];
+      if (cur && !pv.getAttribute('data-proxy-tried')
+          && !isProxySrc(pv.src)) {
+        pv.setAttribute('data-proxy-tried', '1');
+        pv.src = mediaProxyUrl(cur.url);
+        pv.load();
+        return;
+      }
+      var f = $('previewFail'); if (f) f.style.display = 'block';
+    }, true);
+    pv.addEventListener('canplay', function(){
+      var f = $('previewFail'); if (f) f.style.display = 'none';
+      var meta = $('videoMeta');
+      if (meta && pv.duration && isFinite(pv.duration)) {
+        var s = Math.round(pv.duration);
+        meta.textContent = Math.floor(s/60) + ':' + ('0' + (s%60)).slice(-2);
+      }
+    });
+    var card = $('videoCard'), timer = null;
+    card.addEventListener('touchstart', function(e){
+      if (e.target.closest('button,video,.chips')) return;
+      timer = setTimeout(copySelectedUrl, 550);
+    }, {passive:true});
+    card.addEventListener('touchend', function(){ clearTimeout(timer); });
+    card.addEventListener('touchmove', function(){ clearTimeout(timer); });
+  }
+}
+
+function toggleFold(head){ head.parentElement.classList.toggle('collapsed'); }
+function updateVideoSum(){
+  var el = $('videoSum');
+  if (!el || !normVideos[selVideo]) return;
+  var sz = sizeText(normVideos[selVideo]);
+  el.textContent = (normGroups.length > 1
+      ? '视频' + (selGroup + 1) + '/' + normGroups.length + ' · ' : '')
+    + normVideos[selVideo].chip + (sz ? ' · ' + sz : '');
+}
+/* 切换视频组：预览/封面/清晰度/下载/摘要全部跟当前视频走 */
+function selectGroup(i){
+  if (!normGroups[i] || i === selGroup) return;
+  selGroup = i;
+  selVideo = 0;
+  normVideos = normGroups[i].qualities;
+  var sw = $('videoSwitch');
+  if (sw) {
+    var btns = sw.querySelectorAll('.chip');
+    for (var k=0;k<btns.length;k++)
+      btns[k].className = 'chip' + (k === i ? ' on' : '');
+  }
+  $('qualityChips').innerHTML = qualityChipsHtml();
+  var szq = sizeText(normVideos[0]);
+  $('dlVideoBtn').textContent = '下载 ' + normVideos[0].chip + (szq ? ' · ' + szq : '');
+  var meta = $('videoMeta');
+  if (meta) meta.textContent = fmtDur(normGroups[i].duration);
+  updateVideoSum();
+  var pv = $('preview');
+  if (pv) {
+    var fail = $('previewFail'); if (fail) fail.style.display = 'none';
+    pv.removeAttribute('data-proxy-tried');
+    pv.pause();
+    var cover = normGroups[i].cover || (current && current.cover) || '';
+    pv.removeAttribute('poster');
+    if (cover && !needsProxy(cover)) pv.poster = cover;
+    else if (cover) {
+      var gi = i;
+      requestProxyImg(function(data){
+        if (data && selGroup === gi && $('preview') === pv) pv.poster = data;
+      }, cover, 1080);
+    }
+    pv.src = previewSrc(normVideos[0].url);
+    pv.load();
+  }
+}
+function selectQuality(i){
+  if (!normVideos[i] || i === selVideo) { selVideo = i; return; }
+  selVideo = i;
+  var chips = $('qualityChips').querySelectorAll('.chip');
+  for (var k=0;k<chips.length;k++)
+    chips[k].className = 'chip' + (k === i ? ' on' : '');
+  var szq = sizeText(normVideos[i]);
+  $('dlVideoBtn').textContent = '下载 ' + normVideos[i].chip + (szq ? ' · ' + szq : '');
+  updateVideoSum();
+  var pv = $('preview');
+  if (pv) {
+    var t = pv.currentTime || 0, wasPaused = pv.paused;
+    var fail = $('previewFail'); if (fail) fail.style.display = 'none';
+    pv.removeAttribute('data-proxy-tried');
+    pv.src = previewSrc(normVideos[i].url);
+    pv.load();
+    pv.addEventListener('loadedmetadata', function once(){
+      pv.removeEventListener('loadedmetadata', once);
+      try { if (t > 0) pv.currentTime = t; } catch(e){}
+      if (!wasPaused) pv.play().catch(function(){});
+    });
+  }
+}
+
+function copyCurrentText(){ if (current) Pangdun.copyText(current.text || current.title || ''); }
+function copySelectedUrl(){
+  if (normVideos[selVideo]) Pangdun.copyText(normVideos[selVideo].url);
+}
+function dlSelectedVideo(){
+  if (!current || !normVideos[selVideo]) return;
+  showProgress('准备下载 ' + normVideos[selVideo].chip + '…', 0);
+  Pangdun.downloadKind(normVideos[selVideo].url,
+    fileName(current, (normGroups.length > 1 ? '视频' + (selGroup + 1) + '_' : '')
+      + normVideos[selVideo].chip), 1);
+}
+function dlAudio(i){
+  if (!current) return;
+  showProgress('准备下载音频…', 0);
+  Pangdun.downloadKind(current.audios[i].url, fileName(current, 'audio'), 2);
+}
+function dlLive(i){
+  if (!current || !current.images[i] || !current.images[i].liveVideo) return;
+  showProgress('保存实况动态中…', 0);
+  Pangdun.downloadKind(current.images[i].liveVideo,
+    fileName(current, '实况' + (i + 1)), 1);
+}
+function dlImage(i){
+  if (!current) return;
+  showProgress('保存图片中…', 0);
+  Pangdun.downloadKind(current.images[i].url, fileName(current, i + 1), 0);
+}
+function showProgress(text, pct){
+  var el = $('dlProgress');
+  if (!el) return;
+  el.style.display = 'block';
+  el.innerHTML = esc(text) + '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+}
+window.onDownloadProgress = function(p){ showProgress(p.status, p.pct); };
+window.onDownloadDone = function(p){
+  if (p.ok) showProgress('已保存：' + p.where, 100);
+  else showProgress('下载失败：' + p.error, 0);
+};
+
+/* ---------- 大图预览 ---------- */
+function openLightbox(i){
+  if (!current || !current.images || !current.images[i]) return;
+  lbIndex = i;
+  var item = current.images[i];
+  var lbv = $('lbvideo'), img = $('lbimg');
+  $('lbSaveLive').style.display = item.liveVideo ? 'block' : 'none';
+  $('lbSaveLivePhoto').style.display = item.liveVideo ? 'block' : 'none';
+  if (item.liveVideo) {
+    img.style.display = 'none';
+    lbv.style.display = 'block';
+    lbv.src = previewSrc(item.liveVideo);
+    lbv.load();
+    lbv.play().catch(function(){});
+    $('lbcount').textContent = '实况 ' + (i + 1) + ' / ' + current.images.length;
+    $('lightbox').classList.add('show');
+    return;
+  }
+  lbv.pause(); lbv.removeAttribute('src'); lbv.style.display = 'none';
+  img.style.display = 'block';
+  var url = item.url;
+  img.removeAttribute('data-pdone');
+  if (needsProxy(url)) {
+    img.removeAttribute('src');
+    requestProxyImg(function(data){
+      if (data && lbIndex === i && current && current.images[i]
+          && current.images[i].url === url) img.src = data;
+    }, url, 1600);
+  } else {
+    img.setAttribute('data-orig', url);
+    img.setAttribute('data-pdim', '1600');
+    img.onerror = function(){ proxyImgFallback(img); };
+    img.src = url;
+  }
+  $('lbcount').textContent = (i + 1) + ' / ' + current.images.length;
+  $('lightbox').classList.add('show');
+}
+window.__handleBack = function(){
+  if ($('lightbox').classList.contains('show')) { closeLightbox(); return true; }
+  if (typeof curPage !== 'undefined' && curPage !== 0) { goPage(0); return true; }
+  return false;
+};
+function closeLightbox(){
+  $('lightbox').classList.remove('show');
+  var lbv = $('lbvideo');
+  if (lbv) { lbv.pause(); lbv.removeAttribute('src'); lbv.load(); }
+}
+function saveLightboxLive(){ dlLive(lbIndex); }
+function saveLightboxLivePhoto(){
+  if (!current || !current.images[lbIndex]) return;
+  var item = current.images[lbIndex];
+  if (!item.liveVideo) return;
+  showProgress('合成实况照片中…', 0);
+  Pangdun.saveLivePhoto(item.url, item.liveVideo);
+}
+function saveLightbox(){ dlImage(lbIndex); }
+(function initLightboxSwipe(){
+  var lb = $('lightbox'), sx = 0, moved = false;
+  lb.addEventListener('touchstart', function(e){
+    sx = e.touches[0].clientX; moved = false;
+  }, {passive:true});
+  lb.addEventListener('touchmove', function(e){
+    if (Math.abs(e.touches[0].clientX - sx) > 12) moved = true;
+  }, {passive:true});
+  lb.addEventListener('touchend', function(e){
+    if (!moved || !current || !current.images) return;
+    var dx = e.changedTouches[0].clientX - sx;
+    if (dx < -45) openLightbox(Math.min(current.images.length - 1, lbIndex + 1));
+    else if (dx > 45) openLightbox(Math.max(0, lbIndex - 1));
+  });
+  lb.addEventListener('click', function(e){
+    if (moved) { e.stopPropagation(); moved = false; }
+  }, true);
+})();
+
+/* ---------- 记录 ---------- */
+function loadHistory(){
+  try { return JSON.parse(localStorage.getItem('history') || '[]'); } catch(e){ return []; }
+}
+function saveHistory(r){
+  var list = loadHistory().filter(function(x){ return x.sourceUrl !== r.sourceUrl; });
+  list.unshift({ time: Date.now(), sourceUrl: r.sourceUrl, link: r.sourceUrl,
+                 platform: r.platform,
+                 cover: r.cover
+                   || (r.videoGroups && r.videoGroups[0] && r.videoGroups[0].cover)
+                   || (r.images && r.images[0] && (r.images[0].thumb || r.images[0].url)) || '',
+                 title: r.title || r.text || r.sourceUrl, result: r });
+  localStorage.setItem('history', JSON.stringify(list.slice(0, 50)));
+}
+function histKind(x){
+  var r = x.result || {};
+  if ((r.videoGroups && r.videoGroups.length) || (r.videos && r.videos.length)) return 'video';
+  if (r.images && r.images.length) return 'image';
+  return 'text';
+}
+function setHistCat(c){
+  histCat = c;
+  segSelect('histSeg', 'data-cat', c);
+  renderHistory();
+}
+function renderHistory(){
+  var all = loadHistory();
+  var counts = { all: all.length, video: 0, image: 0 };
+  all.forEach(function(x){ var k = histKind(x); if (counts[k] != null) counts[k]++; });
+  var btns = $('histSeg').querySelectorAll('button');
+  var labels = { all:'全部', video:'视频', image:'图片' };
+  for (var i=0;i<btns.length;i++)
+    btns[i].textContent = labels[btns[i].getAttribute('data-cat')]
+      + ' ' + counts[btns[i].getAttribute('data-cat')];
+  segSelect('histSeg', 'data-cat', histCat);
+  var list = all.map(function(x, i){ return {x:x, i:i}; })
+                .filter(function(o){ return histCat === 'all' || histKind(o.x) === histCat; });
+  var el = $('history');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">还没有记录，解析一次就会出现在这里。</div>';
+    return;
+  }
+  el.innerHTML = list.map(function(o){
+    var x = o.x, d = new Date(x.time);
+    var when = (d.getMonth()+1) + '月' + d.getDate() + '日 '
+             + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+    var link = histLink(x);
+    var cover = x.cover || (x.result && x.result.cover)
+      || (x.result && x.result.images && x.result.images[0]
+          && (x.result.images[0].thumb || x.result.images[0].url)) || '';
+    var open = expandedHist === o.i;
+    var html = '<div class="histwrap' + (open ? '' : ' collapsed') + '" data-hist="' + o.i + '">'
+      + '<button class="histdelbtn" onclick="delHistory(' + o.i + ')">删除</button>'
+      + '<div class="histslide">'
+      + '<div class="histrow" onclick="toggleHistory(' + o.i + ')">'
+      + '<div class="avatar">' + esc((x.platform || '胖').slice(0, 1))
+      + (cover ? imgTag(cover, 'loading="lazy" data-fallback="remove"', 200) : '')
+      + '</div>'
+      + '<div class="rowmain"><div class="t">' + esc(x.title) + '</div>'
+      + '<div class="s">' + esc(x.platform) + ' · ' + when + '</div></div>'
+      + '<span class="foldchev">▾</span></div>'
+      + '<div class="collapse-body"><div class="collapse-inner"><div class="histdetail2">'
+      + '<div class="histlink">' + (link ? esc(link) : '无链接记录（旧版本提取的，没存链接）') + '</div>'
+      + '<div class="btnrow">'
+      + (link ? '<button class="ghostbtn" onclick="copyHistLink(' + o.i + ')">复制链接</button>'
+              + '<button class="ghostbtn" onclick="reparseHistory(' + o.i + ')">重新解析</button>' : '')
+      + '<button class="ghostbtn" onclick="openHistory(' + o.i + ')">回看结果</button>'
+      + '<button class="ghostbtn" style="color:var(--accent)" onclick="delHistory(' + o.i + ')">删除</button>'
+      + '</div></div></div></div></div></div>';
+    return html;
+  }).join('');
+  openDelHist = -1;
+  hydrateProxyImages(el);
+}
+function histLink(x){
+  return x.link || x.sourceUrl || (x.result && x.result.sourceUrl) || '';
+}
+function toggleHistory(i){
+  expandedHist = expandedHist === i ? -1 : i;
+  renderHistory();
+}
+function copyHistLink(i){
+  var x = loadHistory()[i];
+  if (x && histLink(x)) Pangdun.copyText(histLink(x));
+}
+function reparseHistory(i){
+  var x = loadHistory()[i];
+  if (!x || !histLink(x)) return;
+  $('input').value = histLink(x);
+  onInputChange();
+  goPage(0);
+  $('page-parse').scrollTop = 0;
+  doExtract();
+}
+function openHistory(i){
+  var x = loadHistory()[i];
+  if (!x) return;
+  current = x.result;
+  $('input').value = x.sourceUrl;
+  onInputChange();
+  goPage(0);
+  renderResult(x.result);
+  $('page-parse').scrollTop = 0;
+}
+function delHistory(i){
+  if (expandedHist === i) expandedHist = -1;
+  else if (expandedHist > i) expandedHist--;
+  var list = loadHistory(); list.splice(i, 1);
+  localStorage.setItem('history', JSON.stringify(list));
+  renderHistory();
+}
+function clearHistory(){ localStorage.removeItem('history'); renderHistory(); }
+
+/* ---------- 记录左滑删除 ----------
+   记录行横滑只删行、不切页（切页手势已排除 .histslide）；
+   松手/touchcancel/多指一律吸附到 0 或 -84，绝不停中间。 */
+var openDelHist = -1;      // 当前露出删除钮的记录下标
+var histSwipeSuppressClickUntil = 0;
+function histSlideEl(i){
+  var wrap = document.querySelector('.histwrap[data-hist="' + i + '"]');
+  return wrap ? wrap.querySelector('.histslide') : null;
+}
+function setHistSlide(i, px, animate){
+  var slide = histSlideEl(i);
+  if (!slide) return;
+  slide.classList.toggle('dragging', !animate);
+  slide.style.transform = 'translateX(' + px + 'px)';
+}
+function closeHistSwipe(except){
+  if (openDelHist >= 0 && openDelHist !== except) setHistSlide(openDelHist, 0, true);
+  if (openDelHist !== except) openDelHist = -1;
+}
+(function initHistSwipe(){
+  var DEL_W = 84;
+  var idx = -1, sx = 0, sy = 0, dx = 0, base = 0, mode = 0, lastX = 0, lastT = 0, vel = 0;
+  // mode: 0未定 1横滑删行 2纵滚/放弃
+  function snap(){
+    if (idx < 0) return;
+    var tapToClose = base === -DEL_W && mode !== 1;  // 露出删除钮时点行本身=收回，不误触展开
+    var open = !tapToClose && mode === 1 && (base + dx < -DEL_W / 2 || vel < -0.4)
+               && !(base + dx > -12 || vel > 0.4);
+    setHistSlide(idx, open ? -DEL_W : 0, true);
+    openDelHist = open ? idx : -1;
+    if (Math.abs(dx) > 10 || tapToClose) histSwipeSuppressClickUntil = Date.now() + 350;
+    idx = -1; mode = 0; dx = 0; vel = 0;
+  }
+  document.addEventListener('touchstart', function(e){
+    if (e.target.closest && e.target.closest('.histdelbtn')) return;  // 点删除钮不先收回
+    var slide = e.target.closest ? e.target.closest('.histslide') : null;
+    if (idx >= 0) snap();               // 上一段没收尾，先吸附
+    if (!slide) { closeHistSwipe(); return; }
+    var wrap = slide.closest('.histwrap');
+    idx = parseInt(wrap.getAttribute('data-hist'), 10);
+    closeHistSwipe(idx);                // 滑另一条，之前露出的收回
+    base = openDelHist === idx ? -DEL_W : 0;
+    var t = e.touches[0];
+    sx = lastX = t.clientX; sy = t.clientY; dx = 0; vel = 0; mode = 0;
+    lastT = Date.now();
+  }, {passive:true});
+  document.addEventListener('touchmove', function(e){
+    if (idx < 0 || mode === 2) return;
+    if (e.touches.length !== 1) { snap(); return; }
+    var t = e.touches[0];
+    var mx = t.clientX - sx, my = t.clientY - sy;
+    if (mode === 0) {
+      if (Math.abs(mx) < 9 && Math.abs(my) < 9) return;
+      mode = Math.abs(mx) > Math.abs(my) * 1.2 ? 1 : 2;
+      if (mode === 2) { idx = -1; return; }
+    }
+    e.preventDefault();
+    var now = Date.now(), dt = Math.max(1, now - lastT);
+    vel = 0.7 * vel + 0.3 * ((t.clientX - lastX) / dt);
+    lastX = t.clientX; lastT = now;
+    dx = mx;
+    var px = base + dx;
+    if (px > 0) px = px * 0.3;
+    if (px < -DEL_W) px = -DEL_W + (px + DEL_W) * 0.3;
+    setHistSlide(idx, px, false);
+  }, {passive:false});
+  document.addEventListener('touchend', snap);
+  document.addEventListener('touchcancel', snap);
+  window.addEventListener('blur', snap);
+  // 左滑后紧跟的 click 不许误触展开/按钮
+  document.addEventListener('click', function(e){
+    if (Date.now() < histSwipeSuppressClickUntil
+        && e.target.closest && e.target.closest('.histslide')) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+})();
+
+/* ---------- 密钥 ---------- */
+function refreshKeyState(){
+  var k = (localStorage.getItem('bugpkKey') || '').trim();
+  $('keyState').textContent = k
+    ? '已保存密钥（' + k.length + ' 位），接口解析可用。改密钥粘贴新的再保存即可。'
+    : '还没保存密钥，接口解析用不了；本地解析不受影响。';
+}
+function toggleKeyVisible(){
+  var inp = $('bugpkKey');
+  var show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('eyeBtn').textContent = show ? '隐藏' : '显示';
+}
+function pasteKey(){
+  var t = Pangdun.pasteClipboard();
+  if (t) $('bugpkKey').value = t.trim();
+}
+function saveKey(){
+  localStorage.setItem('bugpkKey', $('bugpkKey').value.trim());
+  refreshKeyState();
+  applyFps();
+  $('keyState').textContent = '已保存。' + $('keyState').textContent;
+}
+function clearKey(){
+  $('bugpkKey').value = '';
+  localStorage.removeItem('bugpkKey');
+  refreshKeyState();
+}
+
+/* ---------- 分享 / X 状态 ---------- */
+window.onSharedText = function(t){
+  if (t) { goPage(0); $('input').value = t; onInputChange(); doExtract(); }
+};
+window.onXLoginState = function(logged){
+  $('xState').textContent = logged
+    ? '已登录 X（会话只存本机）。敏感内容解析失败时会自动用登录会话兜底。'
+    : '未登录。公开推文免登录可提；X 要求登录查看的敏感内容，需先登录你本人账号。';
+};
+
+/* ---------- 帧率显示开关：左上角小标签 ---------- */
+var fpsRaf = 0;
+function showFpsOn(){ return localStorage.getItem('showFps') === '1'; }
+function applyFps(){
+  var on = showFpsOn();
+  var tag = $('fpsTag');
+  var tgl = $('fpsToggle');
+  if (tgl) tgl.checked = on;
+  if (!tag) return;
+  tag.style.display = on ? 'block' : 'none';
+  if (on && !fpsRaf) {
+    var frames = 0, last = performance.now();
+    var tick = function(now){
+      frames++;
+      if (now - last >= 500) {
+        tag.textContent = Math.round(frames * 1000 / (now - last)) + ' fps';
+        frames = 0; last = now;
+      }
+      fpsRaf = requestAnimationFrame(tick);
+    };
+    fpsRaf = requestAnimationFrame(tick);
+  } else if (!on && fpsRaf) {
+    cancelAnimationFrame(fpsRaf); fpsRaf = 0;
+  }
+}
+function setShowFps(on){
+  localStorage.setItem('showFps', on ? '1' : '0');
+  applyFps();
+}
+
+
+/* ---------- 转换页 ---------- */
+var convFile = {};   // tool -> 探测信息
+var convBusy = '';
+function toggleConv(tool){
+  var panel = $('panel-' + tool);
+  var open = panel.classList.contains('open');
+  ['live','bgm','compress','audio'].forEach(function(t){
+    $('panel-' + t).classList.remove('open');
+  });
+  if (!open) panel.classList.add('open');
+}
+function toggleChip(el){ el.classList.toggle('on'); }
+function selectChip(groupId, el){
+  var chips = $(groupId).querySelectorAll('.chip');
+  for (var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
+  el.classList.add('on');
+}
+function chipVal(groupId, attr){
+  var el = $(groupId).querySelector('.chip.on');
+  return el ? el.getAttribute(attr) : '';
+}
+function fmtSize(b){
+  if (!b && b !== 0) return '';
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b / 1024).toFixed(0) + ' KB';
+  return (b / 1048576).toFixed(1) + ' MB';
+}
+function fmtDur(ms){
+  if (!ms) return '';
+  var s = Math.round(ms / 1000);
+  return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+}
+function pickConv(tool){
+  $('file-' + tool).textContent = '选择中…';
+  try { Pangdun.pickConvertFile(tool); }
+  catch(e){ $('file-' + tool).textContent = '文件选择不可用'; }
+}
+window.onConvertFile = function(tool, jsonStr){
+  var info;
+  try { info = JSON.parse(jsonStr); } catch(e){ return; }
+  if (info.cancelled) {
+    if (!convFile[tool]) $('file-' + tool).textContent = '还没选文件';
+    return;
+  }
+  if (info.error) {
+    $('file-' + tool).textContent = '选文件失败：' + info.error;
+    return;
+  }
+  convFile[tool] = info;
+  var parts = [info.name, fmtSize(info.size)];
+  if (info.width && info.height) parts.push(info.width + '×' + info.height);
+  if (info.durationMs) parts.push(fmtDur(info.durationMs));
+  $('file-' + tool).textContent = parts.filter(Boolean).join(' · ');
+  // 实况：封面时刻默认跟随起始秒
+  if (tool === 'live') {
+    var cover = $('live-cover');
+    if (!cover.value || cover.value === '0') cover.value = $('live-start').value || 0;
+  }
+};
+function startConv(tool){
+  if (convBusy) { showConvResult(tool, '已有转换在进行，先等它完成。', true); return; }
+  if (!convFile[tool]) { showConvResult(tool, '先选择文件。', true); return; }
+  var params = {};
+  if (tool === 'live') {
+    params.start = parseFloat($('live-start').value) || 0;
+    params.dur = parseFloat($('live-dur').value) || 3;
+    params.cover = parseFloat($('live-cover').value) || 0;
+  } else if (tool === 'bgm' || tool === 'audio') {
+    params.format = chipVal(tool + '-format', 'data-fmt') || 'm4a';
+  } else if (tool === 'compress') {
+    params.tier = parseInt(chipVal('compress-tier', 'data-tier') || '1', 10);
+  }
+  convBusy = tool;
+  var btn = $('go-' + tool);
+  btn.disabled = true;
+  btn.textContent = '转换中…（点这里取消）';
+  btn.onclick = function(){ try { Pangdun.cancelConvert(); } catch(e){} };
+  $('result-' + tool).style.display = 'none';
+  $('prog-' + tool).style.display = 'block';
+  $('prog-' + tool).querySelector('.bar i').style.width = '0%';
+  $('progtext-' + tool).textContent = '准备中…';
+  try { Pangdun.startConvert(tool, JSON.stringify(params)); }
+  catch(e){ finishConv(tool); showConvResult(tool, '转换不可用：' + e, true); }
+}
+function finishConv(tool){
+  convBusy = '';
+  var btn = $('go-' + tool);
+  btn.disabled = false;
+  btn.textContent = tool === 'bgm' ? '开始提取' : tool === 'compress' ? '开始压缩' : '开始转换';
+  btn.onclick = function(){ startConv(tool); };
+  $('prog-' + tool).style.display = 'none';
+}
+function showConvResult(tool, html, isError){
+  var el = $('result-' + tool);
+  el.className = 'convresult' + (isError ? ' error' : '');
+  el.innerHTML = html;
+  el.style.display = 'block';
+}
+window.onConvertProgress = function(tool, pct, status){
+  var prog = $('prog-' + tool);
+  if (!prog) return;
+  prog.style.display = 'block';
+  prog.querySelector('.bar i').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  $('progtext-' + tool).textContent = status + ' ' + pct + '%';
+};
+window.onConvertDone = function(tool, jsonStr){
+  finishConv(tool);
+  var r;
+  try { r = JSON.parse(jsonStr); } catch(e){ showConvResult(tool, '结果解析出错', true); return; }
+  if (!r.ok) { showConvResult(tool, '失败：' + esc(r.error || '未知错误'), true); return; }
+  var lines = (r.outputs || []).map(function(o){
+    return '已保存 <b>' + esc(o.name) + '</b>（' + fmtSize(o.size) + '）<br>' + esc(o.where);
+  });
+  if (r.beforeSize && r.outputs && r.outputs.length === 1) {
+    lines.push('原文件 ' + fmtSize(r.beforeSize) + ' → ' + fmtSize(r.outputs[0].size));
+  }
+  if (r.note) lines.push(esc(r.note));
+  showConvResult(tool, lines.join('<br>'), false);
+};
+
+(function init(){
+  try { systemDark = !!Pangdun.systemDark(); } catch(e){}
+  applyTheme();
+  setMode(extractMode());
+  segSelect('histSeg', 'data-cat', histCat);
+  goPage(0);
+  $('bugpkKey').value = localStorage.getItem('bugpkKey') || '';
+  refreshKeyState();
+  $('input').addEventListener('input', onInputChange);
+  try { $('aboutText').textContent = '胖墩 v' + Pangdun.version()
+      + ' · 链接提取。直链有时效，提完尽快下载保存。'; } catch(e){}
+  try { window.onXLoginState(Pangdun.xLoginState()); } catch(e){}
+  try {
+    var shared = Pangdun.getPendingShare();
+    if (shared) window.onSharedText(shared);
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
