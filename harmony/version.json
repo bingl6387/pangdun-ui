@@ -1,12 +1,12 @@
 {
-  "versionName": "1.2.1",
-  "versionCode": 100121,
-  "notes": "v1.2.1：修复分段选择器高亮不跟随（提取模式/外观/记录筛选选中哪格光块滑到哪格），清晰度标签、收缩卡箭头、更新按钮文案一并改响应式。",
-  "fileName": "youyou-extract-v1.2.1.hap",
-  "size": 2184247,
-  "sha256": "f7920222d21dd4ec59c3bb9a6a5b0e047684fcc320fbee0b8c1b661d0bcc50ab",
+  "versionName": "1.2.2",
+  "versionCode": 100122,
+  "notes": "v1.2.2：分段器文字真居中+玻璃滑块；图片横排三列、大图左右滑翻页+双指缩放；保存全部带进度；失败一键重试/切接口重试；启动自动查更新亮红点；记录搜索。",
+  "fileName": "youyou-extract-v1.2.2.hap",
+  "size": 2267929,
+  "sha256": "aa730fd9e13df7ac81069643ee38a538bef0e2f18561711d2ad44adecfc72c77",
   "downloadUrls": [
-    "https://cdn.jsdelivr.net/gh/bingl6387/pangdun-ui@main/harmony/youyou-extract-v1.2.1.hap.b64",
-    "https://raw.githubusercontent.com/bingl6387/pangdun-ui/main/harmony/youyou-extract-v1.2.1.hap.b64"
+    "https://cdn.jsdelivr.net/gh/bingl6387/pangdun-ui@main/harmony/youyou-extract-v1.2.2.hap.b64",
+    "https://raw.githubusercontent.com/bingl6387/pangdun-ui/main/harmony/youyou-extract-v1.2.2.hap.b64"
   ]
 }
