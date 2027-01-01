@@ -1,12 +1,12 @@
 {
-  "versionName": "1.2.0",
-  "versionCode": 100120,
-  "notes": "v1.2.0：选择器滑块跟随、记录页对齐安卓版且每条独立展开、结果卡可收缩、小红书图片去水印、设置页检查更新。",
-  "fileName": "youyou-extract-v1.2.0.hap",
-  "size": 2119514,
-  "sha256": "1dceeb238f13b4647af4a64f4b04e538bd2df8ad01ee8d5525fd1483e79d24af",
+  "versionName": "1.2.1",
+  "versionCode": 100121,
+  "notes": "v1.2.1：修复分段选择器高亮不跟随（提取模式/外观/记录筛选选中哪格光块滑到哪格），清晰度标签、收缩卡箭头、更新按钮文案一并改响应式。",
+  "fileName": "youyou-extract-v1.2.1.hap",
+  "size": 2184247,
+  "sha256": "f7920222d21dd4ec59c3bb9a6a5b0e047684fcc320fbee0b8c1b661d0bcc50ab",
   "downloadUrls": [
-    "https://cdn.jsdelivr.net/gh/bingl6387/pangdun-ui@main/harmony/youyou-extract-v1.2.0.hap.b64",
-    "https://raw.githubusercontent.com/bingl6387/pangdun-ui/main/harmony/youyou-extract-v1.2.0.hap.b64"
+    "https://cdn.jsdelivr.net/gh/bingl6387/pangdun-ui@main/harmony/youyou-extract-v1.2.1.hap.b64",
+    "https://raw.githubusercontent.com/bingl6387/pangdun-ui/main/harmony/youyou-extract-v1.2.1.hap.b64"
   ]
 }
